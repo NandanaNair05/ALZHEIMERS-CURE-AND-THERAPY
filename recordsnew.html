@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Records</title>
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            text-align: center; 
+            background-color: #c8e6c9; /* Light Green */
+            margin: 0;
+            padding: 20px;
+        }
+        .container { 
+            max-width: 400px; 
+            margin: 50px auto; 
+            background: white; 
+            padding: 20px; 
+            border-radius: 10px; 
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1); 
+        }
+        .file-input { 
+            margin-bottom: 10px; 
+        }
+        .record-item { 
+            display: flex; 
+            justify-content: space-between; 
+            background: #a5d6a7; /* Slightly darker green */
+            padding: 10px; 
+            margin: 5px 0; 
+            border-radius: 8px; 
+            font-weight: bold;
+        }
+        .delete-btn { 
+            background: red; 
+            color: white; 
+            border: none; 
+            padding: 5px; 
+            cursor: pointer; 
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Health Records</h2>
+        <input type="file" id="recordInput" class="file-input">
+        <button onclick="uploadRecord()">Upload</button>
+        <ul id="recordList"></ul>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", loadRecords);
+
+        function uploadRecord() {
+            let input = document.getElementById("recordInput").files[0];
+            if (!input) return;
+            let records = JSON.parse(localStorage.getItem("records")) || [];
+            let record = { name: input.name, url: URL.createObjectURL(input) };
+            records.push(record);
+            localStorage.setItem("records", JSON.stringify(records));
+            loadRecords();
+        }
+
+        function loadRecords() {
+            let records = JSON.parse(localStorage.getItem("records")) || [];
+            let list = document.getElementById("recordList");
+            list.innerHTML = "";
+            records.forEach((record, index) => {
+                let li = document.createElement("li");
+                li.className = "record-item";
+                li.innerHTML = `<a href="${record.url}" target="_blank">${record.name}</a> 
+                <button class="delete-btn" onclick="deleteRecord(${index})">X</button>`;
+                list.appendChild(li);
+            });
+        }
+
+        function deleteRecord(index) {
+            let records = JSON.parse(localStorage.getItem("records")) || [];
+            records.splice(index, 1);
+            localStorage.setItem("records", JSON.stringify(records));
+            loadRecords();
+        }
+    </script>
+</body>
+</html>

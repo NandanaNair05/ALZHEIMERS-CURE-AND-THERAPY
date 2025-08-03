@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alzheimer’s Care App</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to right, #e6f4ec, #c2e2d3);
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 450px;
+      margin: 60px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 6px 12px rgba(0, 100, 80, 0.1);
+    }
+
+    h1 {
+      color: #2e7d58;
+      margin-bottom: 25px;
+    }
+
+    .menu-button {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      font-size: 16px;
+      font-weight: 500;
+      background-color: #3bbf8a;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .menu-button:hover {
+      background-color: #2ea978;
+    }
+
+    #heartRate {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #2e7d58;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Alzheimer’s Care App</h1>
+
+    <button class="menu-button" onclick="openPage('memory-game.html')">Memory Games</button>
+    <button class="menu-button" onclick="openPage('speech.html')">Speech Therapy</button>
+    <button class="menu-button" onclick="openPage('health.html')">Health Monitoring</button>
+    <button class="menu-button" onclick="connectDevice()">Connect Smartwatch/Ring</button>
+    <p id="heartRate">Heart Rate: -- BPM</p>
+    <button class="menu-button" onclick="openPage('records.html')">Health Records</button>
+    <button class="menu-button" onclick="openPage('reminders.html')">Medication Reminders</button>
+
+    <!-- ✅ NEW options -->
+    <button class="menu-button" onclick="openPage('photo-recognition.html')">Photo Recognition</button>
+    <button class="menu-button" onclick="openPage('cognitive-tests.html')">Cognitive Tests</button>
+    <button class="menu-button" onclick="openPage('location-tracker.html')">Location Tracker</button>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      let loggedIn = sessionStorage.getItem("loggedIn");
+      if (!loggedIn) {
+        window.location.href = "login.html";
+      }
+    });
+
+    function openPage(page) {
+      window.location.href = page;
+    }
+
+    function connectDevice() {
+      alert("Connecting to smartwatch or ring... (placeholder)");
+    }
+  </script>
+</body>
+</html>

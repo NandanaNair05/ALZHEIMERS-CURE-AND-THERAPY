@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Monitoring</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #c8e6c9; /* Light Green */
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #ffffff;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+        .health-info {
+            background: #a5d6a7; /* Slightly darker green */
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        button {
+            padding: 15px;
+            font-size: 18px;
+            background-color: #388e3c;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Health Monitoring</h1>
+        <button onclick="connectDevice()">Connect Smartwatch/Ring</button>
+
+        <div class="health-info" id="heartRate">Heart Rate: -- BPM</div>
+        <div class="health-info" id="bp">BP: -- / -- mmHg</div>
+        <div class="health-info" id="steps">Steps Walked: --</div>
+        <div class="health-info" id="oxygen">O₂ Level: -- %</div>
+    </div>
+
+    <script>
+        async function connectDevice() {
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ['heart_rate']
+                });
+
+                const server = await device.gatt.connect();
+                const service = await server.getPrimaryService('heart_rate');
+                const characteristic = await service.getCharacteristic('heart_rate_measurement');
+
+                characteristic.addEventListener('characteristicvaluechanged', handleHeartRate);
+                await characteristic.startNotifications();
+                alert("Connected! Fetching data...");
+                
+                // Dummy Data for BP, Steps, and O2 Level (Replace this with real device data)
+                document.getElementById("bp").innerText = "BP: 120 / 80 mmHg";
+                document.getElementById("steps").innerText = "Steps Walked: 2,345";
+                document.getElementById("oxygen").innerText = "O₂ Level: 98%";
+
+            } catch (error) {
+                alert("Bluetooth connection failed: " + error);
+            }
+        }
+
+        function handleHeartRate(event) {
+            let value = event.target.value;
+            let heartRate = value.getUint8(1);
+            document.getElementById("heartRate").innerText = "Heart Rate: " + heartRate + " BPM";
+        }
+    </script>
+</body>
+</html>

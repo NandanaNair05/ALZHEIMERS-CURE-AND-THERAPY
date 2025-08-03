@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fall Detection & Emergency Alerts</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #d4f8c4; /* Light green background */
+            padding: 20px;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+        h1, h2 {
+            font-size: 22px;
+            color: #333;
+        }
+        .alert {
+            color: red;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+        }
+        button {
+            padding: 15px;
+            margin: 10px;
+            width: 90%;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        /* Different button styles */
+        #sosButton {
+            background: #d9534f;
+            color: white;
+        }
+        #sosButton:hover {
+            background: #c9302c;
+        }
+        .bluetoothButton {
+            background: #007BFF;
+            color: white;
+        }
+        .bluetoothButton:hover {
+            background: #0056b3;
+        }
+        .saveButton {
+            background: #4CAF50;
+            color: white;
+        }
+        .saveButton:hover {
+            background: #45a049;
+        }
+        input {
+            width: 90%;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .contact {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fall Detection Section -->
+    <div class="container">
+        <h1>Fall Detection & Emergency Alert</h1>
+        <button class="bluetoothButton" onclick="pairBluetooth()">🔵 Pair with Device</button>
+        <p id="bluetoothStatus">Bluetooth device not connected.</p>
+
+        <p id="status">Waiting for Bluetooth pairing...</p>
+        <p class="alert" id="alertText">Fall detected! Sending emergency alert...</p>
+        <button id="sosButton">🚨 Emergency SOS</button>
+    </div>
+
+    <!-- Emergency Contact Section -->
+    <div class="container">
+        <h2>Emergency Contacts</h2>
+        <input type="text" id="contactName" placeholder="Enter Name">
+        <input type="tel" id="contactNumber" placeholder="Enter Phone Number">
+        <button class="saveButton" onclick="saveContact()">Save Contact</button>
+        <div id="contactList"></div>
+    </div>
+
+    <script>
+        let isPaired = false;
+        let fallDetected = false;
+
+        // Bluetooth pairing
+        async function pairBluetooth() {
+            try {
+                const device = await navigator.bluetooth.requestDevice({
+                    acceptAllDevices: true,
+                    optionalServices: ['battery_service']
+                });
+
+                isPaired = true;
+                document.getElementById("bluetoothStatus").innerText = `Connected to ${device.name}`;
+                document.getElementById("status").innerText = "Monitoring for falls...";
+                startFallDetection();
+
+            } catch (error) {
+                alert("Bluetooth pairing failed: " + error);
+            }
+        }
+
+        // Fall detection using accelerometer
+        function startFallDetection() {
+            if (!isPaired) return;
+
+            window.addEventListener("devicemotion", (event) => {
+                let acc = event.accelerationIncludingGravity;
+                let totalForce = Math.sqrt(acc.x ** 2 + acc.y ** 2 + acc.z ** 2);
+
+                if (totalForce < 2) { // Sudden drop in movement
+                    fallDetected = true;
+                    document.getElementById("alertText").style.display = "block";
+                    document.getElementById("status").innerText = "Fall detected! Checking for response...";
+
+                    setTimeout(() => {
+                        if (fallDetected) {
+                            sendEmergencyAlert();
+                        }
+                    }, 10000);
+                }
+            });
+        }
+
+        // Function to send emergency alert
+        function sendEmergencyAlert() {
+            alert("🚨 Emergency Alert Sent! Notifying contacts...");
+            sendAlertToContacts();
+        }
+
+        // SOS Button to manually trigger emergency
+        document.getElementById("sosButton").addEventListener("click", () => {
+            sendEmergencyAlert();
+        });
+
+        // Store emergency contacts
+        function saveContact() {
+            let name = document.getElementById("contactName").value;
+            let number = document.getElementById("contactNumber").value;
+            if (!name || !number) {
+                alert("Please enter valid contact details.");
+                return;
+            }
+
+            let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+            contacts.push({ name, number });
+            localStorage.setItem("contacts", JSON.stringify(contacts));
+
+            document.getElementById("contactName").value = "";
+            document.getElementById("contactNumber").value = "";
+            displayContacts();
+        }
+
+        function displayContacts() {
+            let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+            let list = document.getElementById("contactList");
+            list.innerHTML = "";
+
+            contacts.forEach(contact => {
+                let div = document.createElement("div");
+                div.classList.add("contact");
+                div.innerHTML = `<strong>${contact.name}</strong>: ${contact.number}`;
+                list.appendChild(div);
+            });
+        }
+
+        function sendAlertToContacts() {
+            let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+            getLocation((lat, long) => {
+                contacts.forEach(contact => {
+                    alert(`📩 Alert sent to ${contact.name} (${contact.number}): "Patient has fallen! Location: ${lat}, ${long}"`);
+                });
+            });
+        }
+
+        function getLocation(callback) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    callback(position.coords.latitude, position.coords.longitude);
+                }, () => {
+                    alert("Unable to retrieve location.");
+                });
+            } else {
+                alert("Geolocation not supported.");
+            }
+        }
+
+        window.onload = displayContacts;
+    </script>
+
+</body>
+</html>

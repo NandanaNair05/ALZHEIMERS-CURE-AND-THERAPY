@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo & Family Recognition</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #b2d3a8; /* Initial Green */
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.5s ease-in-out; /* Smooth transition */
+        }
+        .container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 22px;
+            color: #2d6a4f;
+        }
+        .upload-area {
+            border: 2px dashed #6abf69;
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .btn {
+            width: 100%;
+            padding: 10px;
+            background: #2d6a4f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        .btn:hover {
+            background: #1b4332;
+        }
+        .uploaded-photo {
+            max-width: 100%;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Photo & Family Recognition 📸</h1>
+        <div class="upload-area" onclick="document.getElementById('fileInput').click();">
+            Click to upload a family photo
+            <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="previewPhoto(event)">
+        </div>
+        <img id="photoPreview" class="uploaded-photo" style="display: none;">
+        
+        <input type="text" id="name" placeholder="Enter Name">
+        <input type="text" id="relation" placeholder="Enter Relationship">
+        
+        <button class="btn" onclick="savePhoto()">Save</button>
+    </div>
+
+    <script>
+        function previewPhoto(event) {
+            let reader = new FileReader();
+            reader.onload = function(){
+                let photo = document.getElementById('photoPreview');
+                photo.src = reader.result;
+                photo.style.display = 'block';
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function savePhoto() {
+            let name = document.getElementById("name").value;
+            let relation = document.getElementById("relation").value;
+
+            if (!name || !relation) {
+                alert("Please enter name and relationship.");
+                return;
+            }
+
+            alert("Photo saved with Name: " + name + " and Relation: " + relation);
+        }
+
+        // Background color transition effect
+        const colors = ["#b2d3a8", "#9cc69b", "#85ba8f", "#6eae82", "#5aa277"];
+        let colorIndex = 0;
+
+        function changeBackgroundColor() {
+            document.body.style.backgroundColor = colors[colorIndex];
+            colorIndex = (colorIndex + 1) % colors.length;
+        }
+
+        setInterval(changeBackgroundColor, 500);
+    </script>
+</body>
+</html>

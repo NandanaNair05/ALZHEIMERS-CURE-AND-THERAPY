@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReMind Care - Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #b2d3a8;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.5s ease-in-out;
+        }
+        .dashboard-container {
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            position: relative;
+            text-align: center;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+        }
+        .logo img {
+            width: 50px;
+        }
+        .profile {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d6a4f;
+        }
+        h1 {
+            font-size: 22px;
+            color: #2d6a4f;
+        }
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 10px;
+        }
+        .menu-item {
+            padding: 15px;
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+        .menu-item:hover {
+            transform: scale(1.05);
+        }
+        .menu-item:active {
+            transform: scale(0.95);
+        }
+        .menu-item img {
+            width: 30px;
+            margin-bottom: 5px;
+        }
+        /* Colors */
+        .memory { background: #6abf69; }
+        .speech { background: #4c9a4c; }
+        .health { background: #6abf69; }
+        .records { background: #4c9a4c; }
+        .reminders { background: #6abf69; }
+        .journal { background: #3c8d3c; }
+        .emergency { background: #2f6b2f; }
+        .summary { background: #287b4d; }
+        .photo { background: #2c7a7b; } /* New background for Photo Recognition */
+        .logout-btn {
+            display: block;
+            margin: 20px auto 0;
+            background: #ff6b6b;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            width: 80%;
+            text-align: center;
+        }
+        .logout-btn:hover {
+            background: #d9534f;
+        }
+    </style>
+</head>
+<body onload="checkLogin()">
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="logo">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/logoo.png" alt="ReMind Care Logo">
+            </div>
+            <div class="profile" id="userProfile">User</div>
+        </div>
+        <h1>Welcome to ReMind Care!</h1>
+        <div class="menu">
+            <a href="memory-game.html" class="menu-item memory">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/memory-game%20icon.png" alt="Memory">
+                Memory Games
+            </a>
+            <a href="speech.html" class="menu-item speech">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/speech%20icon.png" alt="Speech">
+                Speech Therapy
+            </a>
+            <a href="healthnew.html" class="menu-item health">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/health%20icon.png" alt="Health">
+                Health Monitoring
+            </a>
+            <a href="recordsnew.html" class="menu-item records">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/record%20icon.png" alt="Records">
+                Health Records
+            </a>
+            <a href="reminders.html" class="menu-item reminders">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/reminders%20icon.png" alt="Reminders">
+                Medication Reminders
+            </a>
+            <a href="journal.html" class="menu-item journal">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/journal.png" alt="Journal">
+                Journal Entries
+            </a>
+            <a href="emergency.html" class="menu-item emergency">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/emergency%20icon.png" alt="Emergency">
+                Fall Detection & SOS
+            </a>
+            <a href="summary.html" class="menu-item summary">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/summary%20icon.png" alt="Summary">
+                Day Summary
+            </a>
+            <a href="photo.html" class="menu-item photo">
+                <img src="file:///C:/Users/DELL/OneDrive/Desktop/oto%20icon.png" alt="Photo Recognition">
+                Photo Recognition
+            </a>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        // Background color transition effect
+        const colors = ["#b2d3a8", "#9cc69b", "#85ba8f", "#6eae82", "#5aa277"];
+        let colorIndex = 0;
+
+        function changeBackgroundColor() {
+            document.body.style.backgroundColor = colors[colorIndex];
+            colorIndex = (colorIndex + 1) % colors.length;
+        }
+
+        setInterval(changeBackgroundColor, 500);
+
+        function checkLogin() {
+            let userName = sessionStorage.getItem("userName");
+            if (!userName || userName.trim() === "") {
+                alert("You're not logged in! Redirecting to login page...");
+                window.location.href = "index.html";
+            } else {
+                document.getElementById("userProfile").textContent = userName;
+            }
+        }
+
+        function logout() {
+            sessionStorage.removeItem("loggedIn");
+            sessionStorage.removeItem("userName");
+            window.location.href = "index.html";
+        }
+    </script>
+</body>
+</html>

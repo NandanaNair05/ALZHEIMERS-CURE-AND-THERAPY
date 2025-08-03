@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #c8e6c9; /* Light Green */
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            margin-top: 20px;
+            color: #2E7D32;
+        }
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            gap: 10px;
+            justify-content: center;
+            margin: 50px auto;
+        }
+        .card {
+            width: 80px;
+            height: 80px;
+            background-color: #81C784; /* Darker Green */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            color: transparent;
+            transition: background 0.3s, color 0.3s;
+        }
+        .card.flipped {
+            background-color: #4CAF50; /* Green */
+            color: white;
+        }
+        #status {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2E7D32;
+        }
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            background-color: #388E3C; /* Dark Green */
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background-color: #2E7D32;
+        }
+    </style>
+</head>
+<body>
+    <h1>Memory Game</h1>
+    <div class="game-container" id="gameBoard"></div>
+    <p id="status"></p>
+    <button onclick="resetGame()">Restart</button>
+    
+    <script>
+        const emojis = ['🍎', '🍌', '🍇', '🍉', '🍎', '🍌', '🍇', '🍉'];
+        let shuffledEmojis = emojis.sort(() => 0.5 - Math.random());
+        let selectedCards = [];
+        let matchedPairs = 0;
+
+        function createBoard() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+            shuffledEmojis.forEach((emoji, index) => {
+                let card = document.createElement('div');
+                card.classList.add('card');
+                card.dataset.index = index;
+                card.addEventListener('click', flipCard);
+                gameBoard.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (selectedCards.length < 2 && !this.classList.contains('flipped')) {
+                let index = this.dataset.index;
+                this.innerHTML = shuffledEmojis[index];
+                this.classList.add('flipped');
+                selectedCards.push(this);
+            }
+            
+            if (selectedCards.length === 2) {
+                setTimeout(checkMatch, 500);
+            }
+        }
+
+        function checkMatch() {
+            if (selectedCards[0].innerHTML === selectedCards[1].innerHTML) {
+                selectedCards = [];
+                matchedPairs++;
+                if (matchedPairs === emojis.length / 2) {
+                    document.getElementById('status').innerText = "You won! 🎉";
+                }
+            } else {
+                selectedCards.forEach(card => {
+                    card.innerHTML = '';
+                    card.classList.remove('flipped');
+                });
+                selectedCards = [];
+            }
+        }
+
+        function resetGame() {
+            shuffledEmojis = emojis.sort(() => 0.5 - Math.random());
+            selectedCards = [];
+            matchedPairs = 0;
+            document.getElementById('status').innerText = "";
+            createBoard();
+        }
+
+        createBoard();
+    </script>
+</body>
+</html>

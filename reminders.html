@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medication Reminders</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #c8e6c9; /* Light Green */
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 400px;
+            margin: auto;
+            padding: 20px;
+            background: white;
+            box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 16px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #4CAF50; /* Green */
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #388E3C;
+        }
+        .reminder-item {
+            display: flex;
+            justify-content: space-between;
+            background: #a5d6a7; /* Slightly darker green */
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .delete-btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Medication Reminders</h2>
+        <input type="text" id="medication" placeholder="Enter medication name">
+        <input type="time" id="reminder-time">
+        <select id="am-pm">
+            <option value="AM">AM</option>
+            <option value="PM">PM</option>
+        </select>
+        <button onclick="addReminder()">Set Reminder</button>
+        <div id="reminder-list"></div>
+    </div>
+
+    <script>
+        function addReminder() {
+            let medication = document.getElementById("medication").value;
+            let time = document.getElementById("reminder-time").value;
+            let period = document.getElementById("am-pm").value;
+            if (medication === "" || time === "") {
+                alert("Please enter medication name and time.");
+                return;
+            }
+
+            let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+            let reminder = { medication, time, period };
+            reminders.push(reminder);
+            localStorage.setItem("reminders", JSON.stringify(reminders));
+
+            displayReminders();
+        }
+
+        function displayReminders() {
+            let reminderList = document.getElementById("reminder-list");
+            reminderList.innerHTML = "";
+            let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+            reminders.forEach((reminder, index) => {
+                let div = document.createElement("div");
+                div.classList.add("reminder-item");
+                div.innerHTML = `
+                    ${reminder.medication} - ${reminder.time} ${reminder.period}
+                    <button class="delete-btn" onclick="deleteReminder(${index})">X</button>
+                `;
+                reminderList.appendChild(div);
+            });
+        }
+
+        function deleteReminder(index) {
+            let reminders = JSON.parse(localStorage.getItem("reminders")) || [];
+            reminders.splice(index, 1);
+            localStorage.setItem("reminders", JSON.stringify(reminders));
+            displayReminders();
+        }
+
+        window.onload = displayReminders;
+    </script>
+
+</body>
+</html>
